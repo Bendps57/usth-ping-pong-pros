@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { competitions } from "@/data/competitions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { LogOut, Plus, Trophy, Calendar, Trash2, Pencil } from "lucide-react";
@@ -23,11 +24,12 @@ interface MatchResult {
   is_home: boolean;
 }
 
-const teams = [
-  { name: "HAYANGE USTH 1", championship: "GE5", pool: "Poule 5" },
-  { name: "HAYANGE USTH 2", championship: "GE7", pool: "Poule 12" },
-  { name: "HAYANGE USTH 3", championship: "GE7", pool: "Poule 13" },
-];
+const teams = competitions.flatMap(c => c.teams.map(t => ({
+  name: t.name,
+  championship: t.badge.replace(/^Championnat /, ""),
+  label: `${t.name} (${[t.badge, t.pool].filter(Boolean).join(" · ")})`,
+})));
+
 
 const Admin = () => {
   const [selectedTeam, setSelectedTeam] = useState("");
@@ -229,7 +231,7 @@ const Admin = () => {
                     <SelectContent>
                       {teams.map((team) => (
                         <SelectItem key={team.name} value={team.name}>
-                          {team.name} ({team.championship} · {team.pool})
+                          {team.label}
                         </SelectItem>
                       ))}
                     </SelectContent>

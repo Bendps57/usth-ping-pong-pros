@@ -7,6 +7,7 @@ import { Users, Calendar } from "lucide-react";
 import { MatchResultCard } from "@/components/MatchResultCard";
 import { MatchFilters } from "@/components/MatchFilters";
 import { useState, useMemo } from "react";
+import { competitions } from "@/data/competitions";
 
 // Liste triée par nom de famille (le mot en majuscules)
 const players = [
@@ -38,38 +39,11 @@ const players = [
   "David POLI"
 ];
 
-// Les résultats sont désormais saisis depuis l'espace administration
-type StaticTeam = {
-  name: string;
-  championship: string;
-  pool: string;
-  results: FormattedResult[];
-};
-
-const staticTeams: StaticTeam[] = [
-  {
-    name: "HAYANGE USTH 1",
-    championship: "GE5",
-    pool: "Poule 5",
-    results: []
-  },
-  {
-    name: "HAYANGE USTH 2",
-    championship: "GE7",
-    pool: "Poule 12",
-    results: []
-  },
-  {
-    name: "HAYANGE USTH 3",
-    championship: "GE7",
-    pool: "Poule 13",
-    results: []
-  }
-];
-
-
 const Teams = () => {
   const [selectedTeam, setSelectedTeam] = useState("all");
+  const [competitionId, setCompetitionId] = useState(competitions[0].id);
+  const competition = competitions.find(c => c.id === competitionId) ?? competitions[0];
+  const staticTeams = competition.teams;
   const [showAllResults, setShowAllResults] = useState(false);
   const [showAllUpcoming, setShowAllUpcoming] = useState(false);
   const { getResultsByTeam, upcomingMatches: dbUpcoming, isLoading } = useMatchResults();
@@ -79,23 +53,16 @@ const Teams = () => {
 
   // Combine static and dynamic results
   const teams = useMemo(() => {
-    return staticTeams.map(team => {
-      const dbResults = getResultsByTeam(team.name);
-      // Combine static results with database results, avoiding duplicates by tour
-      const existingTours = new Set(team.results.map(r => r.tour));
-      const newResults = dbResults.filter(r => !existingTours.has(r.tour));
-      
-      return {
-        ...team,
-        results: [...team.results, ...newResults].sort((a, b) => a.tour - b.tour)
-      };
-    });
-  }, [getResultsByTeam]);
+    return staticTeams.map(team => ({
+      ...team,
+      results: getResultsByTeam(team.name).sort((a, b) => a.tour - b.tour)
+    }));
+  }, [getResultsByTeam, staticTeams]);
 
-  const upcomingMatches = useMemo(() => dbUpcoming.map(m => {
+  const upcomingMatches = useMemo(() => dbUpcoming.flatMap(m => {
     const t = staticTeams.find(st => st.name === m.team);
-    return { ...m, championship: t?.championship ?? "", pool: t?.pool ?? "" };
-  }), [dbUpcoming]);
+    return t ? [{ ...m, badge: t.badge, pool: t.pool }] : [];
+  }), [dbUpcoming, staticTeams]);
 
   const teamNames = teams.map(t => t.name);
   
@@ -135,7 +102,22 @@ const Teams = () => {
           <div className={`mb-10 text-center transition-all duration-1000 ${
             resultsAnim.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
           }`}>
-            <h2 className="text-4xl font-bold text-foreground mb-4">Résultats 2026-2027</h2>
+            <div role="tablist" className="inline-flex flex-wrap justify-center gap-1 p-1 mb-8 rounded-lg bg-muted">
+              {competitions.map(c => (
+                <button
+                  key={c.id}
+                  role="tab"
+                  aria-selected={c.id === competitionId}
+                  onClick={() => { setCompetitionId(c.id); setSelectedTeam("all"); setShowAllResults(false); setShowAllUpcoming(false); }}
+                  className={`px-4 py-2 rounded-md text-sm font-semibold transition-colors ${
+                    c.id === competitionId ? 'bg-primary text-primary-foreground shadow' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+            <h2 className="text-4xl font-bold text-foreground mb-4">{competition.label}</h2>
             <p className="text-lg text-muted-foreground mb-8">
               Les dernières performances de nos équipes
             </p>
@@ -169,11 +151,13 @@ const Teams = () => {
                       </h3>
                       <div className="flex flex-wrap items-center gap-2 pl-[3.25rem]">
                         <Badge variant="secondary" className="bg-primary/10 text-primary hover:bg-primary/20 text-xs font-semibold">
-                          Championnat {team.championship}
+                          {team.badge}
                         </Badge>
+                        {team.pool && (
                         <Badge variant="outline" className="text-xs font-semibold">
                           {team.pool}
                         </Badge>
+                        )}
                       </div>
                     </div>
                     {team.results.length === 0 && (
@@ -264,7 +248,7 @@ const Teams = () => {
                       <Badge variant="outline" className="font-semibold">Tour n°{match.tour}</Badge>
                     </div>
                     <CardDescription className="text-muted-foreground text-sm">
-                      Championnat {match.championship} · {match.pool}
+                      {match.badge}{match.pool ? ` · ${match.pool}` : ''}
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="pt-6">
