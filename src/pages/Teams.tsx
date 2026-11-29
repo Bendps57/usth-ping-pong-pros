@@ -67,17 +67,12 @@ const staticTeams: StaticTeam[] = [
   }
 ];
 
-const upcomingMatchesData = [
-  { tour: 4, match: "HAYANGE USTH 1 vs à définir", date: "À venir", team: "HAYANGE USTH 1", championship: "GE5", pool: "Poule 5" },
-  { tour: 4, match: "HAYANGE USTH 2 vs à définir", date: "À venir", team: "HAYANGE USTH 2", championship: "GE7", pool: "Poule 12" },
-  { tour: 4, match: "HAYANGE USTH 3 vs à définir", date: "À venir", team: "HAYANGE USTH 3", championship: "GE7", pool: "Poule 13" },
-];
 
 const Teams = () => {
   const [selectedTeam, setSelectedTeam] = useState("all");
   const [showAllResults, setShowAllResults] = useState(false);
   const [showAllUpcoming, setShowAllUpcoming] = useState(false);
-  const { getResultsByTeam, isLoading } = useMatchResults();
+  const { getResultsByTeam, upcomingMatches: dbUpcoming, isLoading } = useMatchResults();
   
   const playersAnim = useScrollAnimation();
   const resultsAnim = useScrollAnimation();
@@ -97,15 +92,10 @@ const Teams = () => {
     });
   }, [getResultsByTeam]);
 
-  // Filter out upcoming matches that already have results
-  const upcomingMatches = useMemo(() => {
-    return upcomingMatchesData.filter(upcoming => {
-      const teamResults = teams.find(t => t.name === upcoming.team);
-      if (!teamResults) return true;
-      // Check if this tour already has a result for this team
-      return !teamResults.results.some(r => r.tour === upcoming.tour);
-    });
-  }, [teams]);
+  const upcomingMatches = useMemo(() => dbUpcoming.map(m => {
+    const t = staticTeams.find(st => st.name === m.team);
+    return { ...m, championship: t?.championship ?? "", pool: t?.pool ?? "" };
+  }), [dbUpcoming]);
 
   const teamNames = teams.map(t => t.name);
   

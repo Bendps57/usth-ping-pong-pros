@@ -8,8 +8,8 @@ interface DatabaseMatchResult {
   tour: number;
   match_date: string;
   opponent_team: string;
-  our_score: number;
-  opponent_score: number;
+  our_score: number | null;
+  opponent_score: number | null;
   is_home: boolean;
 }
 
@@ -33,7 +33,7 @@ const formatDate = (dateStr: string) => {
   return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 };
 
-const formatMatchResult = (result: DatabaseMatchResult): FormattedResult => {
+const formatMatchResult = (result: DatabaseMatchResult & { our_score: number; opponent_score: number }): FormattedResult => {
   const isVictory = result.our_score > result.opponent_score;
   const isDraw = result.our_score === result.opponent_score;
   
@@ -80,9 +80,20 @@ export const useMatchResults = () => {
   // Group results by team
   const getResultsByTeam = (teamName: string): FormattedResult[] => {
     return dbResults
-      .filter(r => r.team_name === teamName)
-      .map(formatMatchResult);
+      .filter(r => r.team_name === teamName && r.our_score !== null && r.opponent_score !== null)
+      .map(r => formatMatchResult(r as DatabaseMatchResult & { our_score: number; opponent_score: number }));
   };
 
-  return { dbResults, getResultsByTeam, isLoading };
+  // Matchs à venir : rencontres saisies sans score
+  const upcomingMatches = dbResults
+    .filter(r => r.our_score === null || r.opponent_score === null)
+    .sort((a, b) => a.match_date.localeCompare(b.match_date) || a.tour - b.tour)
+    .map(r => ({
+      tour: r.tour,
+      team: r.team_name,
+      date: formatDate(r.match_date),
+      match: r.is_home ? `${r.team_name} vs ${r.opponent_team}` : `${r.opponent_team} vs ${r.team_name}`,
+    }));
+
+  return { dbResults, getResultsByTeam, upcomingMatches, isLoading };
 };

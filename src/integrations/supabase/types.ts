@@ -21,9 +21,9 @@ export type Database = {
           id: string
           is_home: boolean
           match_date: string
-          opponent_score: number
+          opponent_score: number | null
           opponent_team: string
-          our_score: number
+          our_score: number | null
           team_name: string
           tour: number
           updated_at: string
@@ -34,9 +34,9 @@ export type Database = {
           id?: string
           is_home?: boolean
           match_date: string
-          opponent_score: number
+          opponent_score?: number | null
           opponent_team: string
-          our_score: number
+          our_score?: number | null
           team_name: string
           tour: number
           updated_at?: string
@@ -47,9 +47,9 @@ export type Database = {
           id?: string
           is_home?: boolean
           match_date?: string
-          opponent_score?: number
+          opponent_score?: number | null
           opponent_team?: string
-          our_score?: number
+          our_score?: number | null
           team_name?: string
           tour?: number
           updated_at?: string

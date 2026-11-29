@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { LogOut, Plus, Trophy, Calendar, Trash2 } from "lucide-react";
+import { LogOut, Plus, Trophy, Calendar, Trash2, Pencil } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 interface MatchResult {
@@ -18,8 +18,8 @@ interface MatchResult {
   tour: number;
   match_date: string;
   opponent_team: string;
-  our_score: number;
-  opponent_score: number;
+  our_score: number | null;
+  opponent_score: number | null;
   is_home: boolean;
 }
 
@@ -38,6 +38,8 @@ const Admin = () => {
   const [opponentScore, setOpponentScore] = useState("");
   const [isHome, setIsHome] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  const [isUpcoming, setIsUpcoming] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [matchResults, setMatchResults] = useState<MatchResult[]>([]);
   const navigate = useNavigate();
 
@@ -88,25 +90,28 @@ const Admin = () => {
     }
 
     try {
-      const { error } = await supabase
-        .from('match_results')
-        .insert({
+      const payload = {
           team_name: selectedTeam,
           championship: team.championship,
           tour: parseInt(tour),
           match_date: matchDate,
           opponent_team: opponentTeam.trim(),
-          our_score: parseInt(ourScore),
-          opponent_score: parseInt(opponentScore),
+          our_score: isUpcoming ? null : parseInt(ourScore),
+          opponent_score: isUpcoming ? null : parseInt(opponentScore),
           is_home: isHome,
-        });
+        };
+      const { error } = editingId
+        ? await supabase.from('match_results').update(payload).eq('id', editingId)
+        : await supabase.from('match_results').insert(payload);
 
       if (error) throw error;
 
       toast({
-        title: "Résultat ajouté",
-        description: "Le résultat du match a été enregistré avec succès !",
+        title: editingId ? "Rencontre mise à jour" : "Rencontre ajoutée",
+        description: editingId ? "La rencontre a été modifiée avec succès !" : "La rencontre a été enregistrée avec succès !",
       });
+      setEditingId(null);
+      setIsUpcoming(false);
 
       // Reset form
       setTour("");
@@ -127,6 +132,32 @@ const Admin = () => {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const resetForm = () => {
+    setEditingId(null);
+    setSelectedTeam("");
+    setTour("");
+    setMatchDate("");
+    setOpponentTeam("");
+    setOurScore("");
+    setOpponentScore("");
+    setIsHome(true);
+    setIsUpcoming(false);
+  };
+
+  const handleEdit = (r: MatchResult) => {
+    setEditingId(r.id);
+    setSelectedTeam(r.team_name);
+    setTour(String(r.tour));
+    setMatchDate(r.match_date);
+    setOpponentTeam(r.opponent_team);
+    const upcoming = r.our_score === null || r.opponent_score === null;
+    setIsUpcoming(upcoming);
+    setOurScore(upcoming ? "" : String(r.our_score));
+    setOpponentScore(upcoming ? "" : String(r.opponent_score));
+    setIsHome(r.is_home);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleDelete = async (id: string) => {
@@ -181,10 +212,10 @@ const Admin = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Plus className="h-5 w-5 text-primary" />
-                Ajouter un Résultat
+                {editingId ? "Modifier la Rencontre" : "Ajouter une Rencontre"}
               </CardTitle>
               <CardDescription>
-                Enregistrez le résultat d'un nouveau match
+                {editingId ? "Modifiez les informations puis cliquez sur Mettre à jour" : "Enregistrez un résultat ou un match à venir"}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -242,6 +273,14 @@ const Admin = () => {
                   />
                 </div>
 
+                <div className="flex items-center space-x-3 p-4 bg-secondary/10 rounded-lg">
+                  <Switch id="isUpcoming" checked={isUpcoming} onCheckedChange={setIsUpcoming} />
+                  <Label htmlFor="isUpcoming" className="cursor-pointer">
+                    Match à venir (sans score)
+                  </Label>
+                </div>
+
+                {!isUpcoming && (
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="ourScore">Notre score</Label>
@@ -268,6 +307,7 @@ const Admin = () => {
                     />
                   </div>
                 </div>
+                )}
 
                 <div className="flex items-center space-x-3 p-4 bg-secondary/10 rounded-lg">
                   <Switch
@@ -281,8 +321,13 @@ const Admin = () => {
                 </div>
 
                 <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? "Enregistrement..." : "Enregistrer le résultat"}
+                  {isLoading ? "Enregistrement..." : editingId ? "Mettre à jour" : "Enregistrer"}
                 </Button>
+                {editingId && (
+                  <Button type="button" variant="outline" className="w-full" onClick={resetForm}>
+                    Annuler la modification
+                  </Button>
+                )}
               </form>
             </CardContent>
           </Card>
@@ -315,7 +360,7 @@ const Admin = () => {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {matchResults.slice(0, 10).map((result) => (
+                      {matchResults.map((result) => (
                         <TableRow key={result.id}>
                           <TableCell className="font-medium text-xs">
                             {result.team_name.replace('HAYANGE ', '')}
@@ -329,6 +374,9 @@ const Admin = () => {
                             </div>
                           </TableCell>
                           <TableCell>
+                            {result.our_score === null || result.opponent_score === null ? (
+                              <span className="text-xs italic text-muted-foreground">À venir</span>
+                            ) : (
                             <span className={`font-bold ${
                               result.our_score > result.opponent_score 
                                 ? 'text-green-600' 
@@ -338,8 +386,18 @@ const Admin = () => {
                             }`}>
                               {result.our_score} - {result.opponent_score}
                             </span>
+                            )}
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="flex gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleEdit(result)}
+                              className="h-8 w-8"
+                              aria-label="Modifier"
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
                             <Button
                               variant="ghost"
                               size="icon"

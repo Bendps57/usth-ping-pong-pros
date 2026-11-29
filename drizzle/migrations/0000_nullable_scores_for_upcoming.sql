@@ -1,0 +1,1 @@
+ALTER TABLE public.match_results ALTER COLUMN our_score DROP NOT NULL, ALTER COLUMN opponent_score DROP NOT NULL;
