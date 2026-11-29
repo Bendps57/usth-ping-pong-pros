@@ -14,7 +14,7 @@ export type Competition = {
 export const competitions: Competition[] = [
   {
     id: "championnat-p1-2627",
-    label: "Championnat par équipe Phase 1 26/27",
+    label: "Championnat par équipe 26/27 - Phase 1",
     teams: [
       { name: "HAYANGE USTH 1", badge: "Championnat GE5", pool: "Poule 5" },
       { name: "HAYANGE USTH 2", badge: "Championnat GE7", pool: "Poule 12" },
