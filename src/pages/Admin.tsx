@@ -54,6 +54,18 @@ const Admin = () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
       navigate("/login");
+      return;
+    }
+    const { data: role } = await supabase
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', session.user.id)
+      .eq('role', 'admin')
+      .maybeSingle();
+    if (!role) {
+      toast({ title: "Accès refusé", description: "Ce compte n'a pas les droits d'administration.", variant: "destructive" });
+      await supabase.auth.signOut();
+      navigate("/login");
     }
   };
 
