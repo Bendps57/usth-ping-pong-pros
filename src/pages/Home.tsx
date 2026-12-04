@@ -45,18 +45,18 @@ const Home = () => {
               <div className="flex flex-wrap gap-4">
                 <Link to="/articles">
                   <Button 
-                    variant="default" 
+                    variant="outline" 
                     size="xl"
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold uppercase tracking-wide px-8"
+                    className="border-2 border-foreground bg-background text-foreground hover:bg-foreground/5 font-bold uppercase tracking-wide px-8"
                   >
                     ACTUALITÉS
                   </Button>
                 </Link>
                 <Link to="/contact">
                   <Button 
-                    variant="outline" 
+                    variant="default" 
                     size="xl"
-                    className="border-2 border-foreground text-foreground hover:bg-foreground/5 font-bold uppercase tracking-wide px-8"
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold uppercase tracking-wide px-8"
                   >
                     CONTACT
                   </Button>
