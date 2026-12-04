@@ -7,10 +7,10 @@ const Contact = () => {
   return (
     <div className="flex flex-col">
       {/* Header */}
-      <section className="relative py-20 bg-primary text-white">
+      <section className="relative py-8 md:py-7 bg-primary text-primary-foreground">
         <div className="container mx-auto px-4 text-center">
           <h1 className="text-5xl md:text-6xl font-black mb-4 uppercase">Contactez-nous</h1>
-          <div className="w-20 h-1 bg-white mx-auto mb-6"></div>
+          <div className="w-20 h-1 bg-primary-foreground mx-auto mb-6"></div>
           <p className="text-xl max-w-2xl mx-auto">
             Retrouvez notre adresse et nos horaires d'entraînement
           </p>
