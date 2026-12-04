@@ -10,3 +10,5 @@
 - [x] Retirer email et téléphone des contacts (page Contact + pied de page)
 - [x] Retirer le samedi des horaires d'ouverture
 - [x] FAQ : inscription sans email/téléphone, tarif licence 75 €/saison, retirer cours débutants
+- [x] Remplacer la carte vide de la page Contact par une carte interactive et vérifier son affichage
+- [x] Vérifier l’accès direct et l’actualisation de /contact sur le site publié (fonctionnels, aucune modification nécessaire)

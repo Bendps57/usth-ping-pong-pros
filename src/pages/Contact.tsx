@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/card";
-import { MapPin, Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { MapPin, Clock, ExternalLink } from "lucide-react";
 
 const Contact = () => {
   return (
@@ -55,14 +56,27 @@ const Contact = () => {
                 </div>
               </Card>
 
-              {/* Map Placeholder */}
+              {/* Interactive map */}
               <Card className="overflow-hidden">
-                <div className="h-64 bg-muted flex items-center justify-center">
-                  <div className="text-center text-muted-foreground">
-                    <MapPin className="h-12 w-12 mx-auto mb-2" />
-                    <p className="text-sm">Carte Interactive</p>
-                    <p className="text-xs mt-1">Complexe Sportif Régine Cavagnoud, Hayange</p>
-                  </div>
+                <iframe
+                  title="Carte du Complexe Sportif Régine Cavagnoud à Hayange"
+                  src="https://www.google.com/maps?q=Complexe%20Sportif%20R%C3%A9gine%20Cavagnoud%2C%2057700%20Hayange&output=embed"
+                  className="block h-80 w-full border-0 bg-muted"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+                <div className="border-t p-4">
+                  <Button asChild variant="outline" className="w-full sm:w-auto">
+                    <a
+                      href="https://www.google.com/maps/search/?api=1&query=Complexe%20Sportif%20R%C3%A9gine%20Cavagnoud%2C%2057700%20Hayange"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ExternalLink className="mr-2 h-4 w-4" />
+                      Ouvrir dans Google Maps
+                    </a>
+                  </Button>
                 </div>
               </Card>
             </div>
