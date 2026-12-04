@@ -12,3 +12,5 @@
 - [x] FAQ : inscription sans email/téléphone, tarif licence 75 €/saison, retirer cours débutants
 - [x] Remplacer la carte vide de la page Contact par une carte interactive et vérifier son affichage
 - [x] Vérifier l’accès direct et l’actualisation de /contact sur le site publié (fonctionnels, aucune modification nécessaire)
+- [x] Contact : renommer les horaires en horaires d’entraînement et ajouter mercredi 14h–16h et samedi 15h–17h
+- [x] Contact : placer l’adresse et les horaires côte à côte sur ordinateur, en conservant une disposition lisible sur téléphone

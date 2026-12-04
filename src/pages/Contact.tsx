@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MapPin, Clock, ExternalLink } from "lucide-react";
+import { trainingHours } from "@/data/training-hours";
 
 const Contact = () => {
   return (
@@ -11,7 +12,7 @@ const Contact = () => {
           <h1 className="text-5xl md:text-6xl font-black mb-4 uppercase">Contactez-nous</h1>
           <div className="w-20 h-1 bg-white mx-auto mb-6"></div>
           <p className="text-xl max-w-2xl mx-auto">
-            Retrouvez notre adresse et nos horaires d'ouverture
+            Retrouvez notre adresse et nos horaires d'entraînement
           </p>
         </div>
       </section>
@@ -19,11 +20,11 @@ const Contact = () => {
       {/* Contact Info */}
       <section className="py-20 bg-background">
         <div className="container mx-auto px-4">
-          <div className="max-w-2xl mx-auto">
+          <div className="max-w-4xl mx-auto">
             <h2 className="text-3xl font-black text-foreground mb-2 uppercase text-center">Nos Coordonnées</h2>
             <div className="w-16 h-1 bg-primary mx-auto mb-8"></div>
             
-            <div className="space-y-6">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               <Card className="p-6">
                 <div className="flex items-start gap-4">
                   <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
@@ -46,18 +47,18 @@ const Contact = () => {
                     <Clock className="h-6 w-6 text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-semibold mb-2">Horaires d'Ouverture</h3>
+                    <h3 className="font-semibold mb-2">Horaires d'entraînement</h3>
                     <div className="text-sm text-muted-foreground space-y-1">
-                      <p><span className="font-medium">Mardi:</span> 20h00 - 22h30</p>
-                      <p><span className="font-medium">Jeudi:</span> 15h00 - 17h00</p>
-                      <p><span className="font-medium">Vendredi:</span> 20h30 - 22h30</p>
+                      {trainingHours.map(({ day, start, end }) => (
+                        <p key={day}><span className="font-medium">{day} :</span> {start} - {end}</p>
+                      ))}
                     </div>
                   </div>
                 </div>
               </Card>
 
               {/* Interactive map */}
-              <Card className="overflow-hidden">
+              <Card className="overflow-hidden md:col-span-2">
                 <iframe
                   title="Carte du Complexe Sportif Régine Cavagnoud à Hayange"
                   src="https://www.google.com/maps?q=Complexe%20Sportif%20R%C3%A9gine%20Cavagnoud%2C%2057700%20Hayange&output=embed"
@@ -94,7 +95,7 @@ const Contact = () => {
               <Card className="p-6">
                 <h3 className="font-semibold text-lg mb-2">Comment s'inscrire au club ?</h3>
                 <p className="text-muted-foreground">
-                  Venez directement au gymnase pendant les horaires d'ouverture : un membre du bureau
+                  Venez directement au gymnase pendant les horaires d'entraînement : un membre du bureau
                   vous accueillera et vous fournira toutes les informations nécessaires pour rejoindre le club.
                 </p>
               </Card>
