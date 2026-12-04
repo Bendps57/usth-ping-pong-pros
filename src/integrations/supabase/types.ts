@@ -28,6 +28,7 @@ export type Database = {
           tour: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           championship: string
           created_at?: string
@@ -62,6 +63,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
